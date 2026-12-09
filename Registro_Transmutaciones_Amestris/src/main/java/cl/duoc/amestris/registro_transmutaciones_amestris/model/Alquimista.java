@@ -1,6 +1,5 @@
 package cl.duoc.amestris.registro_transmutaciones_amestris.model;
 
-import cl.duoc.amestris.registro_transmutaciones_amestris.dao.ValidAmestrisException;
 import java.util.List;
 
 public class Alquimista {
@@ -10,8 +9,7 @@ public class Alquimista {
     private String nombreCompleto;
     private String rango;
 
-    public Alquimista() {
-    }
+    public Alquimista() {}
 
     public Alquimista(String codigoAlquimista, String nombreCompleto, String rango) {
         setCodigoAlquimista(codigoAlquimista);
@@ -27,7 +25,11 @@ public class Alquimista {
         if (codigoAlquimista == null || codigoAlquimista.isBlank() || codigoAlquimista.trim().length() > 20) {
             throw new IllegalArgumentException("El código de alquimista es obligatorio y debe tener máximo 20 caracteres.");
         }
-        this.codigoAlquimista = codigoAlquimista.trim();
+        String codigoNormalizado = codigoAlquimista.trim().toUpperCase();
+        if (!codigoNormalizado.matches("^ALM-\\d{4}$")){
+            throw new IllegalArgumentException("El codigo de alquimista debe tener el formato ALM-0000 (ej: ALM-0102)");
+        }
+        this.codigoAlquimista = codigoNormalizado;
     }
 
     public String getNombreCompleto() {
@@ -50,5 +52,10 @@ public class Alquimista {
             throw new IllegalArgumentException("El rango debe ser 'Estatal', 'Investigador' o 'Aprendiz'.");
         }
         this.rango = rango.trim();
+    }
+
+    @Override
+    public String toString() {
+        return codigoAlquimista + " - " + nombreCompleto + " (" + rango + ")";
     }
 }

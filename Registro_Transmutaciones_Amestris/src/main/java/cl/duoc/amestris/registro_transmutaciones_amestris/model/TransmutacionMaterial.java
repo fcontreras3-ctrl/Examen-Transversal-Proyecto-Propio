@@ -1,6 +1,5 @@
 package cl.duoc.amestris.registro_transmutaciones_amestris.model;
 
-import cl.duoc.amestris.registro_transmutaciones_amestris.dao.ValidAmestrisException;
 import java.util.List;
 
 public class TransmutacionMaterial extends OperacionAlquimica {
@@ -21,7 +20,7 @@ public class TransmutacionMaterial extends OperacionAlquimica {
     public TransmutacionMaterial(String codigoOperacion, Alquimista alquimista, String ubicacion,
                                  double factorEstabilidad, int valorBase, String nombreTransmutacion,
                                  double masaMateriaPrima, String estadoFisico, boolean cambiaEstado)
-            throws ValidAmestrisException {
+            {
         super(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase);
         setNombreTransmutacion(nombreTransmutacion);
         setMasaMateriaPrima(masaMateriaPrima);
@@ -29,13 +28,22 @@ public class TransmutacionMaterial extends OperacionAlquimica {
         this.cambiaEstado = cambiaEstado;
     }
 
+    public TransmutacionMaterial(String codigoOperacion, Alquimista alquimista, String ubicacion,
+                                 double factorEstabilidad, int valorBase, String proceso,
+                                 String nombreTransmutacion, double masaMateriaPrima,
+                                 String estadoFisico, boolean cambiaEstado){
+        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase,
+                nombreTransmutacion, masaMateriaPrima, estadoFisico, cambiaEstado);
+        setProceso(proceso);
+    }
+
     public String getNombreTransmutacion() {
         return nombreTransmutacion;
     }
 
-    public void setNombreTransmutacion(String nombreTransmutacion) throws ValidAmestrisException {
-        if (nombreTransmutacion == null || nombreTransmutacion.trim().isEmpty()) {
-            throw new ValidAmestrisException("El nombre de la transmutación es obligatorio.");
+    public void setNombreTransmutacion(String nombreTransmutacion) {
+        if (nombreTransmutacion == null || nombreTransmutacion.trim().isEmpty() || nombreTransmutacion.trim().length() > 50) {
+            throw new IllegalArgumentException("El nombre de la transmutación es obligatorio (máx. 50 caracteres).");
         }
         this.nombreTransmutacion = nombreTransmutacion.trim();
     }
@@ -44,9 +52,9 @@ public class TransmutacionMaterial extends OperacionAlquimica {
         return masaMateriaPrima;
     }
 
-    public void setMasaMateriaPrima(double masaMateriaPrima) throws ValidAmestrisException {
+    public void setMasaMateriaPrima(double masaMateriaPrima) {
         if (masaMateriaPrima < 1.0 || masaMateriaPrima > 500.0) {
-            throw new ValidAmestrisException("La masa debe estar entre 1 y 500 kg.");
+            throw new IllegalArgumentException("La masa debe estar entre 1 y 500 kg.");
         }
         this.masaMateriaPrima = masaMateriaPrima;
     }
@@ -55,9 +63,9 @@ public class TransmutacionMaterial extends OperacionAlquimica {
         return estadoFisico;
     }
 
-    public void setEstadoFisico(String estadoFisico) throws ValidAmestrisException {
+    public void setEstadoFisico(String estadoFisico) {
         if (estadoFisico == null || !ESTADOS_FISICOS.contains(estadoFisico.trim())) {
-            throw new ValidAmestrisException("Estado físico no válido.");
+            throw new IllegalArgumentException("Debe seleccionar un estado fisico valido.");
         }
         this.estadoFisico = estadoFisico.trim();
     }

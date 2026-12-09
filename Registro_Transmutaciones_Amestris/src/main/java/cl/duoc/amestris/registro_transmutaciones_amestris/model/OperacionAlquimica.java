@@ -1,12 +1,14 @@
 package cl.duoc.amestris.registro_transmutaciones_amestris.model;
 
-import cl.duoc.amestris.registro_transmutaciones_amestris.dao.ValidAmestrisException;
 import java.util.List;
 
 public abstract class OperacionAlquimica implements Verificable {
 
     public static final double FACTORESTABILIDAD_MINIMO = 1.0;
     public static final double FACTORESTABILIDAD_MAXIMO = 100.0;
+    public static final int VALOR_BASE_MINIMO = 1000;
+    public static final int VALOR_BASE_MAXIMO = 500000;
+
     public static final List<String> UBICACIONES_VALIDAS = List.of("Central", "Resembool", "Liore", "Briggs");
     public static final List<String> PROCESOS_VALIDOS = List.of("Solicitada", "En Proceso", "Completada", "Anulada");
 
@@ -21,7 +23,8 @@ public abstract class OperacionAlquimica implements Verificable {
         this.proceso = "Solicitada";
     }
 
-    public OperacionAlquimica(String codigoOperacion, Alquimista alquimista, String ubicacion, double factorEstabilidad, int valorBase) throws ValidAmestrisException {
+    public OperacionAlquimica(String codigoOperacion, Alquimista alquimista, String ubicacion,
+                              double factorEstabilidad, int valorBase){
         setCodigoOperacion(codigoOperacion);
         setAlquimista(alquimista);
         setUbicacion(ubicacion);
@@ -30,24 +33,31 @@ public abstract class OperacionAlquimica implements Verificable {
         this.proceso = "Solicitada";
     }
 
+    public OperacionAlquimica(String codigoOperacion, Alquimista alquimista, String ubicacion,
+                              double factorEstabilidad, int valorBase, String proceso){
+        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase);
+        setProceso(proceso);
+    }
+
     public String getCodigoOperacion() {
         return codigoOperacion;
     }
 
-    public void setCodigoOperacion(String codigoOperacion) throws ValidAmestrisException {
-        if (codigoOperacion == null || !codigoOperacion.trim().matches("^ALQ-[A-Z]{2}\\d{3}$")) {
-            throw new ValidAmestrisException("El código debe tener el formato ALQ-XX999.");
+    public void setCodigoOperacion(String codigoOperacion) {
+        String codigoNormalizado = codigoOperacion.trim().toUpperCase();
+        if (codigoOperacion == null || !codigoNormalizado.matches("^ALQ-[A-Z]{2}\\d{3}$")) {
+            throw new IllegalArgumentException ("El código es obligatorio y debe tener el formato ALQ-XX999.");
         }
-        this.codigoOperacion = codigoOperacion.trim();
+        this.codigoOperacion = codigoNormalizado;
     }
 
     public Alquimista getAlquimista() {
         return alquimista;
     }
 
-    public void setAlquimista(Alquimista alquimista) throws ValidAmestrisException {
+    public void setAlquimista(Alquimista alquimista) {
         if (alquimista == null) {
-            throw new ValidAmestrisException("El alquimista es obligatorio.");
+            throw new IllegalArgumentException("El alquimista es obligatorio.");
         }
         this.alquimista = alquimista;
     }
@@ -56,9 +66,9 @@ public abstract class OperacionAlquimica implements Verificable {
         return ubicacion;
     }
 
-    public void setUbicacion(String ubicacion) throws ValidAmestrisException {
+    public void setUbicacion(String ubicacion) {
         if (ubicacion == null || !UBICACIONES_VALIDAS.contains(ubicacion.trim())) {
-            throw new ValidAmestrisException("Ubicación no válida.");
+            throw new IllegalArgumentException("Ubicación no válida.");
         }
         this.ubicacion = ubicacion.trim();
     }
@@ -67,9 +77,9 @@ public abstract class OperacionAlquimica implements Verificable {
         return factorEstabilidad;
     }
 
-    public void setFactorEstabilidad(double factorEstabilidad) throws ValidAmestrisException {
+    public void setFactorEstabilidad(double factorEstabilidad) {
         if (factorEstabilidad < FACTORESTABILIDAD_MINIMO || factorEstabilidad > FACTORESTABILIDAD_MAXIMO) {
-            throw new ValidAmestrisException("El factor de estabilidad debe estar entre 1.0 y 100.0.");
+            throw new IllegalArgumentException("El factor de estabilidad debe estar entre 1.0 y 100.0.");
         }
         this.factorEstabilidad = factorEstabilidad;
     }
@@ -78,9 +88,9 @@ public abstract class OperacionAlquimica implements Verificable {
         return proceso;
     }
 
-    public void setProceso(String proceso) throws ValidAmestrisException {
+    public void setProceso(String proceso) {
         if (proceso == null || !PROCESOS_VALIDOS.contains(proceso.trim())) {
-            throw new ValidAmestrisException("Estado del proceso no válido.");
+            throw new IllegalArgumentException("Estado del proceso no válido.");
         }
         this.proceso = proceso.trim();
     }
@@ -89,9 +99,9 @@ public abstract class OperacionAlquimica implements Verificable {
         return valorBase;
     }
 
-    public void setValorBase(int valorBase) throws ValidAmestrisException {
+    public void setValorBase(int valorBase) {
         if (valorBase < 1000 || valorBase > 500000) {
-            throw new ValidAmestrisException("El valor base debe estar entre 1.000 y 500.000.");
+            throw new IllegalArgumentException("El valor base debe estar entre 1.000 y 500.000.");
         }
         this.valorBase = valorBase;
     }

@@ -4,7 +4,7 @@ USE transmutaciones_amestris;
 
 CREATE TABLE tipo_transmutacion (
     id_tipo             INT                 NOT NULL,
-    descripcion         VARCHAR(20)         NOT NULL,
+    descripcion         VARCHAR(30)         NOT NULL,
     CONSTRAINT pk_tipo_transmutacion PRIMARY KEY (id_tipo),
     CONSTRAINT uq_tipo_transmutacion_descripcion UNIQUE (descripcion)
 );
@@ -14,7 +14,7 @@ CREATE TABLE alquimista (
     nombre_completo         VARCHAR (100)       NOT NULL,
     rango                   VARCHAR (20)        NOT NULL,
     CONSTRAINT pk_alquimista PRIMARY KEY (codigo_alquimista),
-    CONSTRAINT ck_alquimista_rango CHECK ( rango IN ('Estatal', 'Investigado', 'Aprendiz'))
+    CONSTRAINT ck_alquimista_rango CHECK ( rango IN ('Estatal', 'Investigador', 'Aprendiz'))
 );
 
 -- Transmutaciones registradas.
@@ -31,6 +31,7 @@ CREATE TABLE transmutacion (
     nombre_transmutacion    VARCHAR(50)         NULL,
     masa_materia_prima      DECIMAL(5,1)        NULL,
     estado_fisico           VARCHAR(20)         NULL,
+    cambia_estado           BOOLEAN             NULL,
     complejidad_circulo     INT                 NULL,
     materialidad_circulo    VARCHAR(50)         NULL,
     CONSTRAINT pk_transmutacion PRIMARY KEY (codigo_operacion),
@@ -38,7 +39,7 @@ CREATE TABLE transmutacion (
     CONSTRAINT fk_transmutacion_alquimista FOREIGN KEY (codigo_alquimista) REFERENCES alquimista(codigo_alquimista),
     CONSTRAINT ck_transmutacion_ubicacion CHECK ( ubicacion IN ('Central', 'Resembool', 'Liore', 'Briggs') ),
     CONSTRAINT ck_transmutacion_estabilidad CHECK ( factor_estabilidad BETWEEN 1.0 AND 100.0),
-    CONSTRAINT ck_transmutacion_proceso CHECK ( proceso IN ('Solicitada', 'En Proceso', 'Completada', 'Anulada')),
+    CONSTRAINT ck_transmutacion_proceso CHECK ( proceso IN ('Solicitada', 'En_Proceso', 'Completada', 'Anulada')),
     CONSTRAINT ck_transmutacion_masa CHECK ( masa_materia_prima BETWEEN 1 AND 500),
     CONSTRAINT ck_transmutacion_estado CHECK ( estado_fisico IN ('Solido', 'Liquido', 'Gaseoso') ),
     CONSTRAINT ck_grabado_complejidad CHECK ( complejidad_circulo BETWEEN 1 AND 10),
