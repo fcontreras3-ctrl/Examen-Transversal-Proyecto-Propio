@@ -11,7 +11,6 @@ public abstract class OperacionAlquimica implements Verificable {
     public static final List<String> PROCESOS_VALIDOS = List.of("Solicitada", "En Proceso", "Completada", "Anulada");
 
     private String codigoOperacion;
-    private int idTipo;
     private Alquimista alquimista;
     private String ubicacion;
     private double factorEstabilidad;
@@ -22,9 +21,8 @@ public abstract class OperacionAlquimica implements Verificable {
         this.proceso = "Solicitada";
     }
 
-    public OperacionAlquimica(String codigoOperacion, int idTipo, Alquimista alquimista, String ubicacion, double factorEstabilidad, int valorBase) throws ValidAmestrisException {
+    public OperacionAlquimica(String codigoOperacion, Alquimista alquimista, String ubicacion, double factorEstabilidad, int valorBase) throws ValidAmestrisException {
         setCodigoOperacion(codigoOperacion);
-        setIdTipo(idTipo);
         setAlquimista(alquimista);
         setUbicacion(ubicacion);
         setFactorEstabilidad(factorEstabilidad);
@@ -41,17 +39,6 @@ public abstract class OperacionAlquimica implements Verificable {
             throw new ValidAmestrisException("El código debe tener el formato ALQ-XX999.");
         }
         this.codigoOperacion = codigoOperacion.trim();
-    }
-
-    public int getIdTipo() {
-        return idTipo;
-    }
-
-    public void setIdTipo(int idTipo) throws ValidAmestrisException {
-        if (idTipo != 1 && idTipo != 2) {
-            throw new ValidAmestrisException("El tipo de operación debe ser 1 o 2.");
-        }
-        this.idTipo = idTipo;
     }
 
     public Alquimista getAlquimista() {
@@ -108,6 +95,8 @@ public abstract class OperacionAlquimica implements Verificable {
         }
         this.valorBase = valorBase;
     }
+
+    public abstract String getTipo();
 
     public abstract double calcularEquivalenteEstimado();
 }
