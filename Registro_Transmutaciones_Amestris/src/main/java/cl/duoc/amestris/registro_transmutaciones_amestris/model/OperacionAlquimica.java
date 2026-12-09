@@ -5,6 +5,8 @@ import java.util.List;
 
 public abstract class OperacionAlquimica implements Verificable {
 
+    public static final double FACTORESTABILIDAD_MINIMO = 1.0;
+    public static final double FACTORESTABILIDAD_MAXIMO = 100.0;
     public static final List<String> UBICACIONES_VALIDAS = List.of("Central", "Resembool", "Liore", "Briggs");
     public static final List<String> PROCESOS_VALIDOS = List.of("Solicitada", "En Proceso", "Completada", "Anulada");
 
@@ -79,7 +81,7 @@ public abstract class OperacionAlquimica implements Verificable {
     }
 
     public void setFactorEstabilidad(double factorEstabilidad) throws ValidAmestrisException {
-        if (factorEstabilidad < 1.0 || factorEstabilidad > 100.0) {
+        if (factorEstabilidad < FACTORESTABILIDAD_MINIMO || factorEstabilidad > FACTORESTABILIDAD_MAXIMO) {
             throw new ValidAmestrisException("El factor de estabilidad debe estar entre 1.0 y 100.0.");
         }
         this.factorEstabilidad = factorEstabilidad;
