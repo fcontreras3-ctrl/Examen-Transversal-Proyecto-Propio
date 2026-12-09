@@ -5,6 +5,8 @@ import java.util.List;
 
 public class TransmutacionMaterial extends OperacionAlquimica {
 
+
+    public static final String TIPO = "TransmutacionMaterial";
     public static final List<String> ESTADOS_FISICOS = List.of("Solido", "Liquido", "Gaseoso");
 
     private String nombreTransmutacion;
@@ -20,7 +22,7 @@ public class TransmutacionMaterial extends OperacionAlquimica {
                                  double factorEstabilidad, int valorBase, String nombreTransmutacion,
                                  double masaMateriaPrima, String estadoFisico, boolean cambiaEstado)
             throws ValidAmestrisException {
-        super(codigoOperacion, 1, alquimista, ubicacion, factorEstabilidad, valorBase);
+        super(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase);
         setNombreTransmutacion(nombreTransmutacion);
         setMasaMateriaPrima(masaMateriaPrima);
         setEstadoFisico(estadoFisico);
@@ -67,6 +69,9 @@ public class TransmutacionMaterial extends OperacionAlquimica {
     public void setCambiaEstado(boolean cambiaEstado) {
         this.cambiaEstado = cambiaEstado;
     }
+
+    @Override
+    public String getTipo() { return TIPO; }
 
     @Override
     public double calcularEquivalenteEstimado() {
