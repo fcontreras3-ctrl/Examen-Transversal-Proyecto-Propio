@@ -1,5 +1,6 @@
 package cl.duoc.amestris.registro_transmutaciones_amestris.model;
 
+import cl.duoc.amestris.registro_transmutaciones_amestris.dao.ValidAmestrisException;
 import java.util.List;
 
 public class Alquimista {
