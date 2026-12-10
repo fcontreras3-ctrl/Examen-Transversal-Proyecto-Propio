@@ -117,6 +117,9 @@ public class AlquimistaDAOImpl implements AlquimistaDAO{
 
     private boolean tieneOperacionesAsociadas(String codigoAlquimista) throws ValidAmestrisException {
         String sql = """
+                SELECT COUNT(*) 
+                FROM transmutacion 
+                WHERE codigo_alquimista = ?
                 """;
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)){
