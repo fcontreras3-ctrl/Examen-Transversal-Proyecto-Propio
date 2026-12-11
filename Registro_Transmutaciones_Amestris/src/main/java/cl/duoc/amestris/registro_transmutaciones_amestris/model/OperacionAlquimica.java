@@ -10,7 +10,7 @@ public abstract class OperacionAlquimica implements Verificable {
     public static final int VALOR_BASE_MAXIMO = 500000;
 
     public static final List<String> UBICACIONES_VALIDAS = List.of("Central", "Resembool", "Liore", "Briggs");
-    public static final List<String> PROCESOS_VALIDOS = List.of("Solicitada", "En Proceso", "Completada", "Anulada");
+    public static final List<String> PROCESOS_VALIDOS = List.of("Solicitada", "En_Proceso", "Completada", "Anulada");
 
     private String codigoOperacion;
     private Alquimista alquimista;
@@ -24,18 +24,17 @@ public abstract class OperacionAlquimica implements Verificable {
     }
 
     public OperacionAlquimica(String codigoOperacion, Alquimista alquimista, String ubicacion,
-                              double factorEstabilidad, int valorBase){
+                              double factorEstabilidad){
         setCodigoOperacion(codigoOperacion);
         setAlquimista(alquimista);
         setUbicacion(ubicacion);
         setFactorEstabilidad(factorEstabilidad);
-        setValorBase(valorBase);
         this.proceso = "Solicitada";
     }
 
     public OperacionAlquimica(String codigoOperacion, Alquimista alquimista, String ubicacion,
-                              double factorEstabilidad, int valorBase, String proceso){
-        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase);
+                              double factorEstabilidad, String proceso){
+        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad);
         setProceso(proceso);
     }
 
@@ -44,9 +43,12 @@ public abstract class OperacionAlquimica implements Verificable {
     }
 
     public void setCodigoOperacion(String codigoOperacion) {
+        if (codigoOperacion == null) {
+            throw new IllegalArgumentException ("El código es obligatorio.");
+        }
         String codigoNormalizado = codigoOperacion.trim().toUpperCase();
-        if (codigoOperacion == null || !codigoNormalizado.matches("^ALQ-[A-Z]{2}\\d{3}$")) {
-            throw new IllegalArgumentException ("El código es obligatorio y debe tener el formato ALQ-XX999.");
+        if (!codigoNormalizado.matches("^ALQ-[A-Z]{2}\\\\d{3}$")){
+            throw new IllegalArgumentException("El codigo debe tener el formato ALQ-XX999");
         }
         this.codigoOperacion = codigoNormalizado;
     }
@@ -100,7 +102,7 @@ public abstract class OperacionAlquimica implements Verificable {
     }
 
     public void setValorBase(int valorBase) {
-        if (valorBase < 1000 || valorBase > 500000) {
+        if (valorBase < VALOR_BASE_MINIMO || valorBase > VALOR_BASE_MAXIMO) {
             throw new IllegalArgumentException("El valor base debe estar entre 1.000 y 500.000.");
         }
         this.valorBase = valorBase;
