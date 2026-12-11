@@ -6,6 +6,7 @@ import java.util.List;
 public class GrabadoCirculo extends OperacionAlquimica{
 
     public static final String TIPO = "GrabadoCirculo";
+    public static final int VALOR_BASE_GRABADO = 10000;
     public static final int COMPLEJIDAD_MINIMA = 1;
     public static final int COMPLEJIDAD_MAXIMA = 10;
     public static final List<String> MATERIALIDADES_VALIDAS = List.of("Tiza", "Metal", "Tinta");
@@ -15,20 +16,22 @@ public class GrabadoCirculo extends OperacionAlquimica{
 
     public GrabadoCirculo() {
         super();
+        setValorBase(VALOR_BASE_GRABADO);
     }
 
     public GrabadoCirculo(String codigoOperacion, Alquimista alquimista, String ubicacion,
-                          double factorEstabilidad, int valorBase,
+                          double factorEstabilidad,
                           int complejidadCirculo, String materialidadCirculo) {
-        super(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase);
+        super(codigoOperacion, alquimista, ubicacion, factorEstabilidad);
+        setValorBase(VALOR_BASE_GRABADO);
         setComplejidadCirculo(complejidadCirculo);
         setMaterialidadCirculo(materialidadCirculo);
     }
 
     public GrabadoCirculo(String codigoOperacion, Alquimista alquimista, String ubicacion,
-                          double factorEstabilidad, int valorBase, String proceso,
+                          double factorEstabilidad, String proceso,
                           int complejidadCirculo, String materialidadCirculo) {
-        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase,
+        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad,
                 complejidadCirculo, materialidadCirculo);
         setProceso(proceso);
     }

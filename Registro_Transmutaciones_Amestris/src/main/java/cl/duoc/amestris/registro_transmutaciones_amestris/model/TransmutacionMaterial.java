@@ -6,6 +6,7 @@ public class TransmutacionMaterial extends OperacionAlquimica {
 
 
     public static final String TIPO = "TransmutacionMaterial";
+    public static final int VALOR_BASE_TRANSMUTACION = 15000;
     public static final List<String> ESTADOS_FISICOS = List.of("Solido", "Liquido", "Gaseoso");
 
     private String nombreTransmutacion;
@@ -15,13 +16,15 @@ public class TransmutacionMaterial extends OperacionAlquimica {
 
     public TransmutacionMaterial() {
         super();
+        setValorBase(VALOR_BASE_TRANSMUTACION);
     }
 
     public TransmutacionMaterial(String codigoOperacion, Alquimista alquimista, String ubicacion,
-                                 double factorEstabilidad, int valorBase, String nombreTransmutacion,
+                                 double factorEstabilidad, String nombreTransmutacion,
                                  double masaMateriaPrima, String estadoFisico, boolean cambiaEstado)
             {
-        super(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase);
+        super(codigoOperacion, alquimista, ubicacion, factorEstabilidad);
+        setValorBase(VALOR_BASE_TRANSMUTACION);
         setNombreTransmutacion(nombreTransmutacion);
         setMasaMateriaPrima(masaMateriaPrima);
         setEstadoFisico(estadoFisico);
@@ -29,10 +32,10 @@ public class TransmutacionMaterial extends OperacionAlquimica {
     }
 
     public TransmutacionMaterial(String codigoOperacion, Alquimista alquimista, String ubicacion,
-                                 double factorEstabilidad, int valorBase, String proceso,
+                                 double factorEstabilidad, String proceso,
                                  String nombreTransmutacion, double masaMateriaPrima,
                                  String estadoFisico, boolean cambiaEstado){
-        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad, valorBase,
+        this(codigoOperacion, alquimista, ubicacion, factorEstabilidad,
                 nombreTransmutacion, masaMateriaPrima, estadoFisico, cambiaEstado);
         setProceso(proceso);
     }

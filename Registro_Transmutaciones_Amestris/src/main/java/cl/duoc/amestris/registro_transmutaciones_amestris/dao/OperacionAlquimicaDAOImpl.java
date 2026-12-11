@@ -20,7 +20,7 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
     {
         String sql = """
                 SELECT t.codigo_operacion, t.id_tipo, t.ubicacion, t.factor_estabilidad,
-                       t.valor_base, t.proceso, t.nombre_transmutacion, t.masa_materia_prima,
+                       t.proceso, t.nombre_transmutacion, t.masa_materia_prima,
                        t.estado_fisico, t.cambia_estado, t.complejidad_circulo, t.materialidad_circulo,
                        a.codigo_alquimista, a.nombre_completo, a.rango
                 FROM transmutacion t
@@ -44,7 +44,6 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
                 int idTipo = rs.getInt("id_tipo");
                 String ubicacion = rs.getString("ubicacion");
                 double factorEstabilidad = rs.getDouble("factor_estabilidad");
-                int valorBase = rs.getInt("valor_base");
                 String proceso = rs.getString("proceso");
 
                 OperacionAlquimica operacion;
@@ -54,7 +53,6 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
                             alquimista,
                             ubicacion,
                             factorEstabilidad,
-                            valorBase,
                             proceso,
                             rs.getString("nombre_transmutacion"),
                             rs.getDouble("masa_materia_prima"),
@@ -67,7 +65,6 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
                             alquimista,
                             ubicacion,
                             factorEstabilidad,
-                            valorBase,
                             proceso,
                             rs.getInt("complejidad_circulo"),
                             rs.getString("materialidad_circulo")
@@ -89,8 +86,8 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
             throw new ValidAmestrisException("Ya existe una operacion registrada con el codigo "+ operacionAlquimica.getCodigoOperacion() +".");
         }
 
-        if (contarOperacionesActivasAlquimicas(operacionAlquimica.getAlquimista().getCodigoAlquimista(), null)>= 3){
-            throw new ValidAmestrisException("El alquimista "+ operacionAlquimica.getAlquimista().getCodigoAlquimista() +" ya alcanzo el limite de 33 operaciones activas.");
+        if (contarOperacionesActivasAlquimista(operacionAlquimica.getAlquimista().getCodigoAlquimista(), null)>= 3){
+            throw new ValidAmestrisException("El alquimista "+ operacionAlquimica.getAlquimista().getCodigoAlquimista() +" ya alcanzo el limite de 3 operaciones activas.");
         }
 
         if (contarOperacionesNoAnuladasPorTipo(idTipo, null) >= 8){
@@ -100,11 +97,11 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
         String sql = """
                 INSERT INTO transmutacion (
                     codigo_operacion, id_tipo, codigo_alquimista,
-                    ubicacion, factor_estabilidad, valor_base, proceso,
+                    ubicacion, factor_estabilidad, proceso,
                     nombre_transmutacion, masa_materia_prima, estado_fisico, cambia_estado,
                     complejidad_circulo, materialidad_circulo
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
         try (Connection conn = ConexionBD.getConnection();
@@ -115,28 +112,26 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
                 ps.setString(3, tm.getAlquimista().getCodigoAlquimista());
                 ps.setString(4, tm.getUbicacion());
                 ps.setDouble(5, tm.getFactorEstabilidad());
-                ps.setInt(6, tm.getValorBase());
-                ps.setString(7, tm.getProceso());
-                ps.setString(8, tm.getNombreTransmutacion());
-                ps.setDouble(9, tm.getMasaMateriaPrima());
-                ps.setString(10, tm.getEstadoFisico());
-                ps.setBoolean(11, tm.isCambiaEstado());
-                ps.setNull(12, Types.INTEGER);
-                ps.setNull(13, Types.VARCHAR);
+                ps.setString(6, tm.getProceso());
+                ps.setString(7, tm.getNombreTransmutacion());
+                ps.setDouble(8, tm.getMasaMateriaPrima());
+                ps.setString(9, tm.getEstadoFisico());
+                ps.setBoolean(10, tm.isCambiaEstado());
+                ps.setNull(11, Types.INTEGER);
+                ps.setNull(12, Types.VARCHAR);
             } else if (operacionAlquimica instanceof GrabadoCirculo gc) {
                 ps.setString(1, gc.getCodigoOperacion());
                 ps.setInt(2, TIPO_GRABADO);
                 ps.setString(3, gc.getAlquimista().getCodigoAlquimista());
                 ps.setString(4, gc.getUbicacion());
                 ps.setDouble(5, gc.getFactorEstabilidad());
-                ps.setInt(6, gc.getValorBase());
-                ps.setString(7, gc.getProceso());
-                ps.setNull(8, Types.VARCHAR);
-                ps.setNull(9, Types.DECIMAL);
-                ps.setNull(10, Types.VARCHAR);
-                ps.setNull(11, Types.BOOLEAN);
-                ps.setInt(12, gc.getComplejidadCirculo());
-                ps.setString(13, gc.getMaterialidadCirculo());
+                ps.setString(6, gc.getProceso());
+                ps.setNull(7, Types.VARCHAR);
+                ps.setNull(8, Types.DECIMAL);
+                ps.setNull(9, Types.VARCHAR);
+                ps.setNull(10, Types.BOOLEAN);
+                ps.setInt(11, gc.getComplejidadCirculo());
+                ps.setString(12, gc.getMaterialidadCirculo());
             }
             ps.executeUpdate();
         } catch (SQLException e){
@@ -151,7 +146,7 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
         String proceso = operacionAlquimica.getProceso();
 
         if ("Solicitada".equalsIgnoreCase(proceso) || "En_Proceso".equalsIgnoreCase(proceso)){
-            if (contarOperacionesActivasAlquimicas(operacionAlquimica.getAlquimista().getCodigoAlquimista(), codigoOp) >= 3){
+            if (contarOperacionesActivasAlquimista(operacionAlquimica.getAlquimista().getCodigoAlquimista(), codigoOp) >= 3){
                 throw new ValidAmestrisException("El alquimista "+ operacionAlquimica.getAlquimista().getCodigoAlquimista() + " ya alcanzo el limite de 3 operaciones activas.");
             }
         }
@@ -163,7 +158,7 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
         String sql = """
                 UPDATE transmutacion
                 SET id_tipo = ?, codigo_alquimista = ?,
-                    ubicacion = ?, factor_estabilidad = ?, valor_base = ?, proceso = ?,
+                    ubicacion = ?, factor_estabilidad = ?, proceso = ?,
                     nombre_transmutacion = ?, masa_materia_prima = ?, estado_fisico = ?, cambia_estado = ?,
                     complejidad_circulo = ?, materialidad_circulo = ?
                 WHERE codigo_operacion = ?
@@ -175,29 +170,27 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
                 ps.setString(2, tm.getAlquimista().getCodigoAlquimista());
                 ps.setString(3, tm.getUbicacion());
                 ps.setDouble(4, tm.getFactorEstabilidad());
-                ps.setInt(5, tm.getValorBase());
-                ps.setString(6, tm.getProceso());
-                ps.setString(7, tm.getNombreTransmutacion());
-                ps.setDouble(8, tm.getMasaMateriaPrima());
-                ps.setString(9, tm.getEstadoFisico());
-                ps.setBoolean(10, tm.isCambiaEstado());
-                ps.setNull(11, Types.INTEGER);
-                ps.setNull(12, Types.VARCHAR);
+                ps.setString(5, tm.getProceso());
+                ps.setString(6, tm.getNombreTransmutacion());
+                ps.setDouble(7, tm.getMasaMateriaPrima());
+                ps.setString(8, tm.getEstadoFisico());
+                ps.setBoolean(9, tm.isCambiaEstado());
+                ps.setNull(10, Types.INTEGER);
+                ps.setNull(11, Types.VARCHAR);
             } else if (operacionAlquimica instanceof GrabadoCirculo gc) {
                 ps.setInt(1, TIPO_GRABADO);
                 ps.setString(2, gc.getAlquimista().getCodigoAlquimista());
                 ps.setString(3, gc.getUbicacion());
                 ps.setDouble(4, gc.getFactorEstabilidad());
-                ps.setInt(5, gc.getValorBase());
-                ps.setString(6, gc.getProceso());
-                ps.setNull(7, Types.VARCHAR);
-                ps.setNull(8, Types.DECIMAL);
-                ps.setNull(9, Types.VARCHAR);
-                ps.setNull(10, Types.BOOLEAN);
-                ps.setInt(11, gc.getComplejidadCirculo());
-                ps.setString(12, gc.getMaterialidadCirculo());
+                ps.setString(5, gc.getProceso());
+                ps.setNull(6, Types.VARCHAR);
+                ps.setNull(7, Types.DECIMAL);
+                ps.setNull(8, Types.VARCHAR);
+                ps.setNull(9, Types.BOOLEAN);
+                ps.setInt(10, gc.getComplejidadCirculo());
+                ps.setString(11, gc.getMaterialidadCirculo());
             }
-            ps.setString(13, codigoOp);
+            ps.setString(12, codigoOp);
             int filas = ps.executeUpdate();
             if (filas == 0){
                 throw new ValidAmestrisException("No se encontro la operacion con codigo "+ codigoOp + " para actualizar.");
@@ -238,7 +231,7 @@ public class OperacionAlquimicaDAOImpl implements OperacionAlquimicaDAO
         }
     }
 
-    private int contarOperacionesActivasAlquimicas(String codigoAlquimista, String codigoExcluir) throws ValidAmestrisException {
+    private int contarOperacionesActivasAlquimista(String codigoAlquimista, String codigoExcluir) throws ValidAmestrisException {
         String sql = """
                 SELECT COUNT(*) FROM transmutacion
                 WHERE codigo_alquimista = ?
