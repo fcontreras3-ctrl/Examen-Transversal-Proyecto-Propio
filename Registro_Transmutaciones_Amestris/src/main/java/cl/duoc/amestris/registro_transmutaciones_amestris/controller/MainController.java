@@ -12,7 +12,6 @@ import java.util.Locale;
 public class MainController {
 
     private final AlquimistaDAO dao = new AlquimistaDAOImpl();
-    private final OperacionAlquimicaDAO dao1 = new OperacionAlquimicaDAOImpl();
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
