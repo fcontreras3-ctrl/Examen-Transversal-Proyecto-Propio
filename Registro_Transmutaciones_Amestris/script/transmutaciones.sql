@@ -18,7 +18,7 @@ CREATE TABLE alquimista (
 );
 
 -- Transmutaciones registradas.
--- nombre_transmutacion, masa_materia_prima y estado_fisico se usan solo para TransmutacionMaterial.
+-- nombre_transmutacion, masa_materia_prima, estado_fisico y cambia_estado se usan solo para TransmutacionMaterial.
 -- complejidad_circulo y materialidad_circulo se usan solo para GrabadoCirculo.
 
 CREATE TABLE transmutacion (
