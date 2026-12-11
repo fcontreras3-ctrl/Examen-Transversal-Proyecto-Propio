@@ -47,7 +47,7 @@ public abstract class OperacionAlquimica implements Verificable {
             throw new IllegalArgumentException ("El código es obligatorio.");
         }
         String codigoNormalizado = codigoOperacion.trim().toUpperCase();
-        if (!codigoNormalizado.matches("^ALQ-[A-Z]{2}\\\\d{3}$")){
+        if (!codigoNormalizado.matches("^ALQ-[A-Z]{2}\\d{3}$")){
             throw new IllegalArgumentException("El codigo debe tener el formato ALQ-XX999");
         }
         this.codigoOperacion = codigoNormalizado;
