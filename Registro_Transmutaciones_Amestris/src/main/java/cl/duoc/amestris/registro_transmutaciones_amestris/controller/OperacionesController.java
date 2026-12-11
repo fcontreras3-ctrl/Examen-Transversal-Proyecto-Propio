@@ -49,6 +49,8 @@ public class OperacionesController {
     private ComboBox<String> cbUbicacion;
     @FXML
     private TextField txtEstabilidad;
+    @FXML
+    private ComboBox<String> cbProcesoOperacion;
 
     @FXML
     private TitledPane panelTransmutacion;
@@ -83,6 +85,10 @@ public class OperacionesController {
     @FXML
     private TableColumn<OperacionAlquimica, String> colEstabilidadOperacion;
     @FXML
+    private TableColumn<OperacionAlquimica, String> colMaterialOperacion;
+    @FXML
+    private TableColumn<OperacionAlquimica, String> colProcesoOperacion;
+    @FXML
     private TableColumn<OperacionAlquimica, String> colValorBaseOperacion;
     @FXML
     private TableColumn<OperacionAlquimica, String> colEquivalenteOperacion;
@@ -93,6 +99,8 @@ public class OperacionesController {
     public void initialize() {
         cbTipoOperacion.setItems(FXCollections.observableArrayList(TransmutacionMaterial.TIPO, GrabadoCirculo.TIPO));
         cbUbicacion.setItems(FXCollections.observableArrayList(OperacionAlquimica.UBICACIONES_VALIDAS));
+        cbProcesoOperacion.setItems(FXCollections.observableArrayList(OperacionAlquimica.PROCESOS_VALIDOS));
+        cbProcesoOperacion.setValue("Solicitada");
         cbEstadoFisico.setItems(FXCollections.observableArrayList(TransmutacionMaterial.ESTADOS_FISICOS));
         cbMaterialidad.setItems(FXCollections.observableArrayList(GrabadoCirculo.MATERIALIDADES_VALIDAS));
 
@@ -109,7 +117,18 @@ public class OperacionesController {
         colTipoOperacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colAlquimistaOperacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAlquimista().getNombreCompleto()));
         colUbicacionOperacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUbicacion()));
-        colEstabilidadOperacion.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getFactorEstabilidad())));
+        colEstabilidadOperacion.setCellValueFactory(c -> {
+            double est = c.getValue().getFactorEstabilidad();
+            String texto = (est % 1 == 0) ? String.format("%.0f%%", est) : est + "%";
+            return new SimpleStringProperty(texto);
+        });
+        colMaterialOperacion.setCellValueFactory(c -> {
+            if (c.getValue() instanceof TransmutacionMaterial tm) {
+                return new SimpleStringProperty(tm.getNombreTransmutacion());
+            }
+            return new SimpleStringProperty("-");
+        });
+        colProcesoOperacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProceso()));
         colValorBaseOperacion.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getValorBase())));
         colEquivalenteOperacion.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().calcularEquivalenteEstimado())));
 
@@ -173,7 +192,9 @@ public class OperacionesController {
         }
 
         cbUbicacion.setValue(sel.getUbicacion());
-        txtEstabilidad.setText(String.valueOf(sel.getFactorEstabilidad()));
+        double est = sel.getFactorEstabilidad();
+        txtEstabilidad.setText(est % 1 == 0 ? String.valueOf((int) est) : String.valueOf(est));
+        cbProcesoOperacion.setValue(sel.getProceso());
 
         if (sel instanceof TransmutacionMaterial tm) {
             txtNombreTransmutacion.setText(tm.getNombreTransmutacion());
@@ -239,12 +260,14 @@ public class OperacionesController {
             } else {
                 int complejidad = Integer.parseInt(txtComplejidad.getText().trim());
                 String materialidad = cbMaterialidad.getValue();
-
                 op = new GrabadoCirculo(codigo, alq, ubicacion, estabilidad, complejidad, materialidad);
             }
-
-            if (operacionEnEdicion != null) {
+            if (cbProcesoOperacion.getValue() != null) {
+                op.setProceso(cbProcesoOperacion.getValue());
+            } else if (operacionEnEdicion != null) {
                 op.setProceso(operacionEnEdicion.getProceso());
+            }
+            if (operacionEnEdicion != null) {
                 operacionDAO.actualizar(op);
 
                 int idx = operaciones.indexOf(operacionEnEdicion);
@@ -276,6 +299,7 @@ public class OperacionesController {
         cbAlquimistaOperacion.setValue(null);
         cbUbicacion.setValue(null);
         txtEstabilidad.clear();
+        cbProcesoOperacion.setValue("Solicitada");
         txtNombreTransmutacion.clear();
         txtMasaKg.clear();
         chkCambioEstado.setSelected(false);
@@ -287,7 +311,6 @@ public class OperacionesController {
         btnRegistrarOperacion.setText("Registrar");
         lblMensajeOperacion.setText("");
     }
-
     @FXML
     private void onEliminarOperacion() {
         OperacionAlquimica sel = tablaOperaciones.getSelectionModel().getSelectedItem();
@@ -306,7 +329,6 @@ public class OperacionesController {
             lblMensajeOperacion.setText(e.getMessage());
         }
     }
-
     @FXML
     private void irAAlquimistas(ActionEvent event) {
         try {
