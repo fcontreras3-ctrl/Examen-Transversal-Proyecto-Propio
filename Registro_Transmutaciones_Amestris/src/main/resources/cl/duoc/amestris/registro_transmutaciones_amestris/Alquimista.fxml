@@ -63,6 +63,7 @@
                         </TableView>
                         <HBox spacing="8.0">
                             <children>
+                                <Button fx:id="btnEditarAlquimista" mnemonicParsing="false" onAction="#onEditarAlquimista" text="Editar" />
                                 <Button fx:id="btnEliminarAlquimista" mnemonicParsing="false" onAction="#onEliminarAlquimista" text="Eliminar" />
                             </children>
                         </HBox>
